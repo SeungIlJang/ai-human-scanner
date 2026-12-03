@@ -19,11 +19,12 @@ export function faceFraming(points, sourceWidth, sourceHeight, viewWidth, viewHe
   const guideBottom = scanGuide.centerY + scanGuide.maxHeight / 2
   if (left < viewWidth * horizontalInset || right > viewWidth * (1 - horizontalInset) ||
       top < viewHeight * guideTop || bottom > viewHeight * guideBottom ||
-      Math.abs(box.x - .5) > .09 || Math.abs(box.y - scanGuide.centerY) > .08) {
+      Math.abs(box.x - .5) > .13 || Math.abs(box.y - scanGuide.centerY) > .13) {
     return { ready: false, message: '얼굴을 가이드 중앙에 맞춰 주세요.', box }
   }
   const displayScale = Math.max(viewWidth / sourceWidth, viewHeight / sourceHeight)
-  if (box.height < .50 || box.width * viewWidth / displayScale < 130 || box.height * viewHeight / displayScale < 160) {
+  // A phone held at arm's length shows the face at about 40% of the preview height.
+  if (box.height < .40 || box.width * viewWidth / displayScale < 130 || box.height * viewHeight / displayScale < 160) {
     return { ready: false, message: '조금 더 가까이 와 주세요.', box }
   }
   return { ready: true, message: '좋아요. 잠시만 그대로 있어 주세요.', box }
@@ -51,7 +52,7 @@ export function createAutoCaptureGate(holdMs = 700, minSamples = MIN_CAPTURE_FRA
     update(framing, now, measurement) {
       if (!framing.ready) { reset(); return false }
       const box = framing.box
-      const moved = anchor && (Math.abs(box.x - anchor.x) > .025 || Math.abs(box.y - anchor.y) > .025 || Math.abs(box.width - anchor.width) > .05 || Math.abs(box.height - anchor.height) > .05)
+      const moved = anchor && (Math.abs(box.x - anchor.x) > .04 || Math.abs(box.y - anchor.y) > .04 || Math.abs(box.width - anchor.width) > .07 || Math.abs(box.height - anchor.height) > .07)
       const changedExpression = anchorExpression && framing.expression &&
         (Math.abs(framing.expression.smile - anchorExpression.smile) > .24 ||
           Math.abs(framing.expression.mouthOpen - anchorExpression.mouthOpen) > .18)
