@@ -4,18 +4,20 @@ import { shouldUpdate, updateMessage } from '../src/utils/liveUpdate.js'
 
 const own = { version: 'aaa', nativeApi: 1 }
 const url = 'https://example.com/ota/bundle-bbb.zip'
+const checksum = 'c'.repeat(64)
 
 test('the store app updates only to a different bundle built for the same native shell', () => {
-  assert.equal(shouldUpdate(own, { version: 'bbb', nativeApi: 1, url }), true)
-  assert.equal(shouldUpdate(own, { version: 'aaa', nativeApi: 1, url }), false)
-  assert.equal(shouldUpdate(own, { version: 'bbb', nativeApi: 2, url }), false)
+  assert.equal(shouldUpdate(own, { version: 'bbb', nativeApi: 1, url, checksum }), true)
+  assert.equal(shouldUpdate(own, { version: 'aaa', nativeApi: 1, url, checksum }), false)
+  assert.equal(shouldUpdate(own, { version: 'bbb', nativeApi: 2, url, checksum }), false)
 })
 
 test('a missing or incomplete version file never triggers an update', () => {
-  assert.equal(shouldUpdate(null, { version: 'bbb', nativeApi: 1, url }), false)
+  assert.equal(shouldUpdate(null, { version: 'bbb', nativeApi: 1, url, checksum }), false)
   assert.equal(shouldUpdate(own, null), false)
-  assert.equal(shouldUpdate(own, { version: 'bbb', nativeApi: 1 }), false)
-  assert.equal(shouldUpdate({ nativeApi: 1 }, { version: 'bbb', nativeApi: 1, url }), false)
+  assert.equal(shouldUpdate(own, { version: 'bbb', nativeApi: 1, checksum }), false)
+  assert.equal(shouldUpdate(own, { version: 'bbb', nativeApi: 1, url }), false)
+  assert.equal(shouldUpdate({ nativeApi: 1 }, { version: 'bbb', nativeApi: 1, url, checksum }), false)
 })
 
 test('the home screen says what the update is doing, and nothing when there is no update', () => {

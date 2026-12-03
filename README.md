@@ -119,7 +119,7 @@ MediaPipe는 입력 이미지가 기기에서 처리되고 Google로 보내지�
 
 스토어 앱(Capacitor 웹뷰)은 스토어 재심사 없이 화면 코드를 갱신합니다. 서버 없이 GitHub Pages만 사용합니다.
 
-- **배포 쪽**: `main`에 푸시하면 워크플로가 앱용 번들을 따로 빌드해(`base`가 `/`) `ota/bundle-<버전>.zip`과 `ota/latest.json`을 사이트에 올립니다. 버전은 번들 내용의 해시(`ota-version.json`)라서 내용이 같으면 버전도 같습니다.
+- **배포 쪽**: `main`에 푸시하면 워크플로가 앱용 번들을 따로 빌드해(`base`가 `/`) `ota/bundle-<버전>.zip`과 `ota/latest.json`을 사이트에 올립니다. `latest.json`에는 zip의 SHA-256(`checksum`)이 들어가며, 업데이트 플러그인은 이 값이 없으면 내려받기를 거부합니다. 버전은 번들 내용의 해시(`ota-version.json`)라서 내용이 같으면 버전도 같습니다.
 - **앱 쪽**: 앱 안에서 실행될 때만 `src/services/liveUpdate.js`가 동작합니다. 시작할 때 자기 번들의 `ota-version.json`과 사이트의 `ota/latest.json`을 비교해, 다르면 zip을 받습니다. 받는 동안 홈 화면에 "새 버전을 받는 중이에요… 42%"와 진행 막대를 보여줍니다. 다 받았을 때 사용자가 홈 화면에 있으면 바로 적용해 앱을 다시 띄우고, 촬영이나 결과 화면에 있으면 다음 실행(또는 백그라운드에서 돌아올 때)에 적용합니다. 새 번들이 시작에 실패하면 플러그인이 이전 번들로 되돌립니다.
 - **네이티브 쪽 필요 사항**: `@capgo/capacitor-updater`(Capacitor 8용) 설치, `capacitor.config`의 `plugins.CapacitorUpdater.autoUpdate`를 `false`로 설정.
 - **호환성 잠금**: `package.json`의 `liveUpdate.nativeApi`가 앱에 들어 있는 값과 같을 때만 업데이트합니다. 웹 코드가 새 네이티브 플러그인을 요구하게 되면 이 숫자를 올리고 새 AAB를 스토어에 올리세요. 그러지 않으면 예전 앱이 실행할 수 없는 번들을 받게 됩니다.

@@ -21,7 +21,8 @@ export async function startLiveUpdate() {
   try {
     update.status = 'downloading'
     const progress = await updater.addListener('download', event => { update.percent = event?.percent ?? null })
-    const bundle = await updater.download({ url: latest.url, version: latest.version })
+    // The plugin verifies the zip against this SHA-256 before extracting it, and fails without one.
+    const bundle = await updater.download({ url: latest.url, version: latest.version, checksum: latest.checksum })
     progress?.remove?.()
     if (onIdleHome()) {
       update.status = 'applying'
