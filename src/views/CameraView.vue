@@ -19,8 +19,8 @@ const guideStyle = {
   height: `${scanGuide.maxHeight * 100}%`,
   top: `${scanGuide.centerY * 100}%`
 }
-let detector, frameId, frameKind, run = 0, active = true
-let nextInferenceAt = 0, lastTimestamp = 0, lastMediaTime = -1
+let detector, frameId, run = 0, active = true
+let nextInferenceAt = 0, lastTimestamp = 0
 let autoRetryAfter = 0
 let pendingHint, hintSince = 0
 let trackingCanvas, trackingContext, qualityCanvas
@@ -32,8 +32,7 @@ function nextTimestamp() {
 }
 function cancelFrame() {
   if (frameId == null) return
-  if (frameKind === 'video') video.value?.cancelVideoFrameCallback?.(frameId)
-  else cancelAnimationFrame(frameId)
+  cancelAnimationFrame(frameId)
   frameId = null
 }
 function releaseCamera() {
@@ -44,20 +43,16 @@ function releaseCamera() {
 }
 function schedule(token) {
   if (!active || token !== run || !stream.value || busy.value) return
-  if (video.value?.requestVideoFrameCallback) {
-    frameKind = 'video'
-    frameId = video.value.requestVideoFrameCallback((_now, metadata) => { frameId = null; processFrame(token, metadata.mediaTime) })
-  } else {
-    frameKind = 'animation'
-    frameId = requestAnimationFrame(() => { frameId = null; processFrame(token, video.value?.currentTime) })
-  }
+  // Driven by the display, not by the video's own clock. On iPhone a camera stream's frame callbacks and
+  // media time can stand still while the picture keeps moving, which left the scan waiting forever.
+  frameId = requestAnimationFrame(() => { frameId = null; processFrame(token) })
 }
-function processFrame(token, mediaTime) {
+function processFrame(token) {
   if (!active || token !== run || !stream.value || busy.value) return
   const now = performance.now()
   try {
-    if (video.value?.readyState >= 2 && mediaTime !== lastMediaTime && now >= nextInferenceAt) {
-      lastMediaTime = mediaTime
+    // The pause between inferences is longer than a camera frame, so each one sees a new picture.
+    if (video.value?.readyState >= 2 && video.value.videoWidth > 0 && now >= nextInferenceAt) {
       if (sourceSize.value.width !== video.value.videoWidth || sourceSize.value.height !== video.value.videoHeight) {
         sourceSize.value = { width: video.value.videoWidth, height: video.value.videoHeight }
       }
@@ -164,7 +159,7 @@ async function start() {
     detector = await getDetector('VIDEO')
     if (!active || token !== run) return
     status.value = '얼굴을 화면 중앙에 맞춰 주세요'
-    nextInferenceAt = 0; lastMediaTime = -1
+    nextInferenceAt = 0
     schedule(token)
   } catch (error) {
     if (token !== run) { stopCamera(acquired); return }
