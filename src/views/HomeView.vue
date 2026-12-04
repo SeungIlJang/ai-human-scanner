@@ -5,6 +5,7 @@ import { session, resetSession } from '../stores/session.js'
 import { checkCapturedFace, isFacingCamera } from '../utils/captureQuality.js'
 import BrowserHint from '../components/BrowserHint.vue'
 import UpdateBanner from '../components/UpdateBanner.vue'
+import VersionLine from '../components/VersionLine.vue'
 const router = useRouter(), file = ref(null), busy = ref(false), error = ref('')
 const faceArt = ref(null)
 const licenseUrl = `${import.meta.env.BASE_URL}MEDIAPIPE-APACHE-LICENSE.txt`
@@ -97,6 +98,7 @@ async function selectPhoto(event) {
         </p>
         <p><a :href="privacyUrl">개인정보처리방침 전문</a> · <a :href="licenseUrl" target="_blank" rel="noopener">오픈소스 라이선스 (MediaPipe, Apache-2.0)</a></p>
       </details>
+      <VersionLine />
     </section>
   </div>
 </template>

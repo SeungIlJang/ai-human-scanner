@@ -15,6 +15,8 @@ self.addEventListener('fetch', event => {
   const request = event.request
   const url = new URL(request.url)
   if (request.method !== 'GET' || url.origin !== root.origin || !url.pathname.startsWith(root.pathname)) return
+  // The version file must describe the page that is actually being served, so it is never cached.
+  if (url.pathname === root.pathname + 'ota-version.json') return
   if (request.mode === 'navigate') {
     event.respondWith(fetch(request).then(response => {
       if (response.ok && isAppShell(url)) { const copy = response.clone(); event.waitUntil(caches.open(APP_CACHE).then(cache => cache.put(root.href, copy))) }

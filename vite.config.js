@@ -135,7 +135,7 @@ ${anyStore ? storeLanding(score, grade) : webRedirect}
         .sort()
       const bundleHash = createHash('sha256')
       for (const path of shipped) bundleHash.update(path).update(readFileSync(join(outDir, path)))
-      writeFileSync(join(outDir, 'ota-version.json'), JSON.stringify({ version: bundleHash.digest('hex').slice(0, 16), nativeApi: liveUpdate.nativeApi }) + '\n')
+      writeFileSync(join(outDir, 'ota-version.json'), JSON.stringify({ version: bundleHash.digest('hex').slice(0, 16), nativeApi: liveUpdate.nativeApi, built: new Date().toISOString() }) + '\n')
 
       const assets = readdirSync(join(outDir, 'assets')).sort().map(name => join(outDir, 'assets', name))
       const buildId = digest([join(outDir, 'index.html'), join(outDir, 'manifest.webmanifest'), ...assets])
