@@ -9,7 +9,7 @@ const base = repo ? `/${repo}/` : '/'
 // The public address of the web app. Link previews need it, and shared links must point to it even when
 // the app runs from somewhere else, such as inside a store app (https://localhost).
 // Set SITE_URL when the site moves, for example to a custom domain.
-const { homepage, playStore, appStore, liveUpdate } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'))
+const { homepage, playStore, appStore, liveUpdate, ads } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'))
 const siteUrl = (process.env.SITE_URL || (repo ? `https://${owner.toLowerCase()}.github.io/${repo}/` : homepage)).replace(/\/?$/, '/')
 
 // Shared links lead to a store only once that listing is public. Until then the store page does not exist,
@@ -146,4 +146,4 @@ ${anyStore ? storeLanding(score, grade) : webRedirect}
   }
 }
 
-export default defineConfig({ base, define: { __SITE_URL__: JSON.stringify(siteUrl), __STORES__: JSON.stringify(stores) }, plugins: [vue(), sitePlugin()] })
+export default defineConfig({ base, define: { __SITE_URL__: JSON.stringify(siteUrl), __STORES__: JSON.stringify(stores), __ADS__: JSON.stringify(ads) }, plugins: [vue(), sitePlugin()] })

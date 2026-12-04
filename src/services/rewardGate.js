@@ -1,9 +1,33 @@
-// Opens the detailed wealth reading and the twelve-palace fortunes.
-// The plan is to show a rewarded ad here inside the store app. There is no ad SDK in the app yet,
-// so for now the details open at once. When the SDK is added, show the ad in unlockDetails and
-// resolve true only after the reward is earned; set rewardRequired so the button says what to expect.
-export const rewardRequired = false
+import { isStoreApp } from '../utils/platform.js'
+import { unlocksAfter } from '../utils/reward.js'
 
-export async function unlockDetails() {
-  return true
+// Opens the detailed wealth reading and the twelve-palace fortunes.
+// In the store app, when the ad plugin is present, a rewarded ad comes first. On the website, and in an
+// app build without the plugin, the details open at once.
+let ads
+const load = () => ads ??= isStoreApp(window) ? import('./rewardedAd.js').catch(() => null) : Promise.resolve(null)
+
+export const rewardGate = {
+  // Loads an ad ahead of time. Resolves true when "details" will show it, so the button can say so.
+  async prepare() {
+    const module = await load()
+    if (!module?.available()) return false
+    try {
+      await module.preload()
+      return true
+    } catch {
+      return false
+    }
+  },
+  // Resolves true when the details may open.
+  async unlock(adReady) {
+    if (!adReady) return true
+    let outcome
+    try {
+      outcome = await (await load()).show()
+    } catch {
+      outcome = 'unavailable'
+    }
+    return unlocksAfter(outcome)
+  }
 }

@@ -50,6 +50,7 @@
 .wealth-more:disabled{opacity:.6}
 .wealth-card .wealth-lead{color:#fff6cf;font-size:14px;font-weight:600}
 .wealth-card .wealth-teaser{color:#e9dfb4;font-size:12px}
+.wealth-card .wealth-notice{color:#ffd84a;font-size:13px;font-weight:700}
 .palace-title{margin:16px 0 0;padding-top:12px;border-top:1px solid #6b5c25;font-size:16px}
 .wealth-card .palace-note{color:#c9bf95;font-size:12px}
 .palace-excluded{margin-top:10px;font-size:12px;color:#c9bf95}

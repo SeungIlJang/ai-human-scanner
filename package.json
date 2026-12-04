@@ -11,6 +11,15 @@
     "id": "6839795874",
     "live": false
   },
+  "ads": {
+    "testing": true,
+    "android": {
+      "rewarded": ""
+    },
+    "ios": {
+      "rewarded": ""
+    }
+  },
   "liveUpdate": {
     "nativeApi": 1
   },
