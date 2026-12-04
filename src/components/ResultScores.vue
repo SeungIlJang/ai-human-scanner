@@ -1,5 +1,7 @@
 <script setup>
 // The headline scores, the grade, and the best-fortune and caution cards.
+import ResultWealth from './ResultWealth.vue'
+
 defineProps({ scores: { type: Object, required: true } })
 </script>
 
@@ -12,6 +14,7 @@ defineProps({ scores: { type: Object, required: true } })
       <dd v-if="item.label === '인성 점수'" class="grade-name" :style="{ color: scores.grade.color }">{{ scores.grade.emoji }} {{ scores.grade.name }}</dd>
     </div>
   </dl>
+  <ResultWealth :scores="scores" />
   <div class="fortune-cards">
     <section class="fortune-card fortune-best">
       <h3><span>가장 좋은 것</span>{{ scores.fortune.emoji }} {{ scores.fortune.name }}</h3>

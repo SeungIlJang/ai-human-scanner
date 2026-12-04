@@ -169,3 +169,106 @@ test('fortunes and cautions never predict death, illness or poverty', () => {
     .concat(rules.rules.filter(rule => rule.caution).map(rule => rule.caution.reading))
   for (const text of texts) assert.doesNotMatch(text, /단명|요절|죽|병에|가난|망한/, text)
 })
+
+test('the wealth reading is always present and says what the text says about each feature', () => {
+  const pick = metrics => score({ ...reference, ...metrics }).wealth
+  const ordinary = pick({})
+  assert.equal(ordinary.parts.length, rules.wealth.parts.length)
+  assert.ok(ordinary.parts.every(part => part.band === 'mid' && !part.quote))
+  assert.equal(ordinary.coins, 3)
+  assert.equal(ordinary.course, null)
+  assert.equal(ordinary.intro.quote, '鼻乃財星')
+
+  // Each feature is tied to its own passage, favorable or not, without softening.
+  const full = pick({ noseWidth: 26.5, noseLength: 36, mouthWidth: 43, jawWidth: 88 })
+  assert.deepEqual(full.parts.map(part => part.band), ['high', 'high', 'high', 'high'])
+  assert.deepEqual(full.parts.map(part => part.quote), ['金甲櫃豐，富貴不窮', '聳直豐隆，一生財旺', '口闊而豐，食祿萬鍾', '頷骨闊者富，尖者窮'])
+  assert.equal(full.coins, 5)
+  assert.equal(full.favorable, 4)
+  const thin = pick({ noseWidth: 16.5, noseLength: 26, mouthWidth: 29, jawWidth: 72 })
+  assert.deepEqual(thin.parts.map(part => part.quote), ['準頭尖薄，孤貧削弱', '若還短促，未敢許榮昌', '口小而短者貧', '頷骨闊者富，尖者窮'])
+  assert.match(thin.parts[2].text, /가난하다/)
+  assert.equal(thin.coins, 1)
+  assert.equal(thin.unfavorable, 4)
+  assert.ok(pick({ noseWidth: 26.5 }).coins > ordinary.coins - 1 && pick({ noseWidth: 16.5 }).coins <= ordinary.coins)
+})
+
+test('forehead and jaw together give the course of wealth the text describes', () => {
+  const course = metrics => score({ ...reference, ...metrics }).wealth.course
+  assert.equal(course({ foreheadWidth: 81, jawWidth: 88 }).quote, '天高地厚，富貴滿足，蔭及子孫')
+  assert.equal(course({ foreheadWidth: 81, jawWidth: 72 }).quote, '有天無地，先富後貧')
+  assert.equal(course({ foreheadWidth: 65, jawWidth: 88 }).quote, '天薄地豐，始貧終富')
+  assert.equal(course({ foreheadWidth: 65 }).quote, '額尖窄狹，一生貧寒')
+  assert.equal(course({ foreheadWidth: 65, jawWidth: 72 }).quote, '額尖窄狹，一生貧寒')
+  // A broad forehead with an ordinary jaw matches none of the passages.
+  assert.equal(course({ foreheadWidth: 81 }), null)
+  assert.equal(course({ jawWidth: 88 }), null)
+})
+
+test('the wealth data is complete', () => {
+  const known = new Set(rules.rules.map(rule => rule.key))
+  for (const part of rules.wealth.parts) {
+    assert.ok(known.has(part.rule), part.rule)
+    for (const band of ['high', 'mid', 'low']) assert.ok(part[band].text.length > 10, `${part.rule} ${band}`)
+    for (const band of ['high', 'low']) assert.ok(part[band].quote && rules.source.volumes[part[band].volume] && part[band].section, `${part.rule} ${band}`)
+  }
+  assert.deepEqual(rules.wealth.levels.map(level => level.min), [...rules.wealth.levels.map(level => level.min)].sort((a, b) => b - a))
+  assert.ok(known.has(rules.wealth.timing.heaven) && known.has(rules.wealth.timing.earth))
+  for (const item of rules.wealth.timing.cases) assert.ok(item.quote && item.text && item.name, item.name)
+})
+
+test('the wealth summary leads with the feature that says the most', () => {
+  const lead = metrics => score({ ...reference, ...metrics }).wealth.lead
+  assert.equal(lead({}).text, rules.wealth.plain)
+  assert.equal(lead({}).quote, undefined)
+  assert.equal(lead({ mouthWidth: 29 }).quote, '口小而短者貧')
+  // The stronger of two standout features wins.
+  assert.equal(lead({ mouthWidth: 39, jawWidth: 88 }).quote, '頷骨闊者富，尖者窮')
+})
+
+test('each palace repeats what the text says about the feature it is read from', () => {
+  const palace = (metrics, key) => score({ ...reference, ...metrics }).palaces.items.find(item => item.key === key)
+  const ordinary = score(reference).palaces
+  assert.equal(ordinary.items.length, rules.palaces.items.length)
+  assert.equal(ordinary.excluded.length, rules.palaces.excluded.length)
+  assert.equal(palace({ browGap: 27 }, 'life').quote, '要豐闊平正，兩眉舒展')
+  assert.equal(palace({ browGap: 15 }, 'life').quote, '眉接交相成下賤')
+  assert.equal(palace({}, 'life').quote, undefined)
+  assert.equal(palace({ browLength: 200 }, 'siblings').quote, '眉毛過目，兄弟和睦')
+  assert.equal(palace({ browLength: 130 }, 'siblings').quote, '短促不足，則有分離孤獨')
+  assert.equal(palace({ foreheadWidth: 81 }, 'career').quote, '額為天，欲闊而圓，名曰有天者貴')
+  assert.equal(palace({ foreheadWidth: 65 }, 'career').quote, '上尖者不利')
+  assert.equal(palace({ jawWidth: 88 }, 'followers').quote, '頦圓豐滿，侍立成群')
+  assert.equal(palace({ jawWidth: 72 }, 'followers').quote, '地閣尖斜，受恩深而反成怨恨')
+  // The reference face has three even sections, which the text praises.
+  assert.equal(palace({}, 'whole').quote, '三停俱等，永保平生顯達')
+  assert.equal(palace({ upperFace: 23.5, midFace: 35.5, lowerFace: 46 }, 'whole').quote, '若還一處無均等，好惡中間有改更')
+})
+
+test('the fortune palace is read from forehead and jaw together, only where the text speaks', () => {
+  const fortune = metrics => score({ ...reference, ...metrics }).palaces.items.find(item => item.key === 'fortune')
+  assert.equal(fortune({ foreheadWidth: 81, jawWidth: 88 }).quote, '天地相朝，德行須全五福')
+  assert.equal(fortune({ foreheadWidth: 65, jawWidth: 88 }).quote, '頦圓額窄，須知苦在初年')
+  assert.equal(fortune({ foreheadWidth: 81, jawWidth: 72 }).quote, '額闊頤尖，迍否還從晚景')
+  for (const metrics of [{}, { foreheadWidth: 81 }, { jawWidth: 72 }, { foreheadWidth: 65, jawWidth: 72 }]) {
+    const item = fortune(metrics)
+    assert.equal(item.quote, undefined)
+    assert.equal(item.band, 'mid')
+  }
+})
+
+test('the palace data is complete and leaves out illness', () => {
+  const known = new Set(rules.rules.map(rule => rule.key))
+  for (const item of rules.palaces.items) {
+    assert.ok(item.name && item.place && item.role && item.mid.text.length > 10, item.key)
+    if (item.pair) {
+      assert.ok(known.has(item.pair.heaven) && known.has(item.pair.earth), item.key)
+      for (const option of item.cases) assert.ok(option.quote && option.text && option.label && rules.source.volumes[option.volume], item.key)
+    } else {
+      assert.ok(known.has(item.rule), item.key)
+      for (const band of ['high', 'low']) assert.ok(item[band].quote && item[band].text.length > 10 && rules.source.volumes[item[band].volume], `${item.key} ${band}`)
+    }
+  }
+  assert.ok(!rules.palaces.items.some(item => /疾厄|질액/.test(item.name)))
+  assert.ok(rules.palaces.excluded.some(item => /질액궁/.test(item.name)))
+})

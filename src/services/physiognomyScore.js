@@ -67,9 +67,69 @@ export function cautionFor(data, ruleKey) {
 // Grades are listed from the highest threshold down.
 export const gradeFor = (data, kindness) => data.grades.find(item => kindness >= item.min)
 
+// The wealth reading, always shown. It restates what the classical text says about each feature of the
+// "wealth palace" without softening it. It is built from the readings (which side of the reference each
+// feature fell on and how far), so a shared link reproduces it exactly without carrying measurements.
+export function wealthFor(data, readings) {
+  const byKey = Object.fromEntries(readings.map(reading => [reading.key, reading]))
+  const band = key => byKey[key]?.band ?? 'mid'
+  const parts = data.wealth.parts.map(part => {
+    const side = band(part.rule)
+    const entry = part[side]
+    return {
+      key: part.rule, name: part.name, role: part.role, band: side,
+      bandLabel: byKey[part.rule]?.bandLabel ?? '표준에 가까움',
+      text: entry.text, ...cite(data, entry)
+    }
+  })
+  // A feature near the reference says nothing either way, so it counts as zero.
+  const lean = part => part.band === 'mid' ? 0 : (part.band === 'high' ? 1 : -1) * (byKey[part.key]?.strength ?? 0) / 100
+  const score = parts.reduce((sum, part) => sum + lean(part), 0) / parts.length
+  const level = data.wealth.levels.find(item => score >= item.min) ?? data.wealth.levels.at(-1)
+  const { heaven, earth, cases } = data.wealth.timing
+  const course = cases.find(item => item.heaven === band(heaven) && (item.earth === band(earth) || item.earth === 'other'))
+  return {
+    title: data.wealth.title, name: level.name, coins: level.coins,
+    favorable: parts.filter(part => part.band === 'high').length,
+    unfavorable: parts.filter(part => part.band === 'low').length,
+    intro: { text: data.wealth.intro.text, ...cite(data, data.wealth.intro) },
+    // The summary names the one feature that says the most about this face's wealth.
+    lead: parts.filter(part => part.band !== 'mid')
+      .reduce((top, part) => !top || byKey[part.key].strength > byKey[top.key].strength ? part : top, null) ?? { text: data.wealth.plain },
+    parts,
+    course: course ? { name: course.name, text: course.text, ...cite(data, course) } : null,
+    note: data.wealth.note
+  }
+}
+
+// The palaces of the classical text that can be judged from proportions in a photo.
+// Like the wealth reading, it restates the text as written and is built from the readings alone.
+export function palacesFor(data, readings) {
+  const byKey = Object.fromEntries(readings.map(reading => [reading.key, reading]))
+  const band = key => byKey[key]?.band ?? 'mid'
+  const items = data.palaces.items.map(item => {
+    let side, entry, bandLabel
+    if (item.pair) {
+      // Judged from two features together. The text speaks only about certain combinations.
+      entry = item.cases.find(option => option.heaven === band(item.pair.heaven) && option.earth === band(item.pair.earth))
+      side = entry ? 'high' : 'mid'
+      bandLabel = entry?.label ?? '해당하는 구절 없음'
+      entry ??= item.mid
+    } else {
+      side = band(item.rule)
+      entry = item[side]
+      bandLabel = byKey[item.rule]?.bandLabel ?? '표준에 가까움'
+    }
+    return { key: item.key, name: item.name, place: item.place, role: item.role, band: side, bandLabel, text: entry.text, note: item.note, ...cite(data, entry) }
+  })
+  return { title: data.palaces.title, intro: data.palaces.intro, items, excluded: data.palaces.excluded }
+}
+
 export function resultFrom(data, { readings, fortune, caution, kindness, lies, mischief, wit, job, animal, extras }) {
   return {
     readings, fortune, caution,
+    wealth: wealthFor(data, readings),
+    palaces: palacesFor(data, readings),
     grade: gradeFor(data, kindness),
     highlights: [
       { label: '인성 점수', value: kindness, unit: '점' },

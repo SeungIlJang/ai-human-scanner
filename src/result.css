@@ -44,6 +44,29 @@
 .tradition-list{padding-left:19px;color:#c8dbd4;font-size:13px;line-height:1.6}
 .tradition-list a{display:block;text-decoration:underline;color:#81f5d1}
 .share-button{white-space:nowrap;width:100%;min-height:48px;border:0;border-radius:8px;background:#21d9a4;color:#06231b;font-size:15px;font-weight:800;cursor:pointer}
+.wealth-card{margin:4px 0 8px;padding:12px;border-radius:10px;border:1px solid #b89a3a;background:#2c2714}
+.wealth-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.wealth-more{flex:none;min-height:36px;padding:0 12px;border:1px solid #ffd84a;border-radius:18px;background:#ffd84a;color:#2c2714;font:inherit;font-size:13px;font-weight:800;white-space:nowrap;cursor:pointer}
+.wealth-more:disabled{opacity:.6}
+.wealth-card .wealth-lead{color:#fff6cf;font-size:14px;font-weight:600}
+.wealth-card .wealth-teaser{color:#e9dfb4;font-size:12px}
+.palace-title{margin:16px 0 0;padding-top:12px;border-top:1px solid #6b5c25;font-size:16px}
+.wealth-card .palace-note{color:#c9bf95;font-size:12px}
+.palace-excluded{margin-top:10px;font-size:12px;color:#c9bf95}
+.palace-excluded summary{cursor:pointer;padding:6px 0;font-weight:700}
+.palace-excluded ul{margin:4px 0 0;padding-left:18px;line-height:1.6}
+.wealth-card h3{margin:0;font-size:19px;line-height:1.35}
+.wealth-card h3 span{display:block;color:#ffd84a;font-size:12px;font-weight:700}
+.wealth-card p{margin:6px 0 0;font-size:13px}
+.wealth-coins{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.wealth-coins i{width:14px;height:14px;border-radius:50%;border:2px solid #b89a3a}
+.wealth-coins i.on{background:#ffd84a;border-color:#ffd84a}
+.wealth-coins span{margin-left:4px;color:#e9dfb4;font-size:12px}
+.wealth-parts{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.wealth-parts li{padding:9px 10px;border-radius:8px;background:#3a331b}
+.wealth-parts h4{margin:0;font-size:14px}
+.wealth-card a{color:#ffe58a;text-decoration:underline}
+.wealth-card .wealth-note{color:#c9bf95;font-size:12px}
 .fortune-cards{display:grid;gap:8px;margin:4px 0 12px}
 .fortune-card{padding:12px;border-radius:10px;border:1px solid #2f8f78;background:#17352e}
 .fortune-caution{border-color:#8f6a2f;background:#33291a}
