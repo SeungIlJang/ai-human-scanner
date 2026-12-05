@@ -17,7 +17,7 @@
       "rewarded": ""
     },
     "ios": {
-      "rewarded": ""
+      "rewarded": "ca-app-pub-9017259597860535/4174123579"
     }
   },
   "liveUpdate": {
@@ -34,6 +34,7 @@
     "test": "node --test"
   },
   "dependencies": {
+    "@capacitor-community/admob": "^8.5.1",
     "@capacitor/android": "^8.6.3",
     "@capacitor/core": "^8.6.3",
     "@capacitor/filesystem": "^8.1.5",
