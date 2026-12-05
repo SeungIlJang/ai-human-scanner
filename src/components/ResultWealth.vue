@@ -5,14 +5,19 @@ import { rewardGate } from '../services/rewardGate.js'
 // The wealth reading: a summary that is always visible, and a "details" button that opens the
 // feature-by-feature wealth reading together with the twelve-palace fortunes.
 defineProps({ scores: { type: Object, required: true } })
-const opened = ref(false), busy = ref(false), adReady = ref(false), notice = ref('')
+const opened = ref(false), busy = ref(false), hasAds = ref(false), adReady = ref(false), notice = ref('')
 // Load the ad while the user reads the summary, so the button responds at once.
-onMounted(async () => { adReady.value = await rewardGate.prepare() })
+onMounted(async () => {
+  hasAds.value = await rewardGate.hasAds()
+  adReady.value = await rewardGate.prepare()
+})
 async function open() {
   if (busy.value) return
   busy.value = true
   notice.value = ''
   try {
+    // The first load may have failed or still be running; try once more before opening without an ad.
+    if (hasAds.value && !adReady.value) adReady.value = await rewardGate.prepare()
     opened.value = await rewardGate.unlock(adReady.value)
     if (!opened.value) {
       notice.value = '광고를 끝까지 보면 자세한 풀이가 열려요.'
@@ -28,7 +33,7 @@ async function open() {
     <div class="wealth-head">
       <h3 id="wealth-title"><span>{{ scores.wealth.title }}</span>💰 {{ scores.wealth.name }}</h3>
       <button v-if="!opened" class="wealth-more" :disabled="busy" aria-controls="wealth-details" aria-expanded="false" @click="open">
-        {{ adReady ? '광고 보고 자세히' : '자세히' }} ▾
+        {{ hasAds ? '광고 보고 자세히' : '자세히' }} ▾
       </button>
     </div>
     <p class="wealth-coins" :aria-label="`재물운 5단계 중 ${scores.wealth.coins}단계`">
@@ -42,7 +47,7 @@ async function open() {
     </p>
     <p v-if="!opened" class="wealth-teaser">
       부위별 재물 풀이 {{ scores.wealth.parts.length }}곳과 {{ scores.palaces.title }} {{ scores.palaces.items.length }}가지(직업, 인연, 복덕 등)가 더 있어요.
-      <template v-if="adReady">짧은 광고를 끝까지 보면 열립니다.</template>
+      <template v-if="hasAds">짧은 광고를 끝까지 보면 열립니다.</template>
     </p>
     <p v-if="notice" class="wealth-notice" role="status">{{ notice }}</p>
 

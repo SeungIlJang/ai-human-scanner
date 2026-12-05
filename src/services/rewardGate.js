@@ -8,6 +8,10 @@ let ads
 const load = () => ads ??= isStoreApp(window) ? import('./rewardedAd.js').catch(() => null) : Promise.resolve(null)
 
 export const rewardGate = {
+  // Whether this app shows ads at all. The button says so even while no ad is loaded yet.
+  async hasAds() {
+    return Boolean((await load())?.available())
+  },
   // Loads an ad ahead of time. Resolves true when "details" will show it, so the button can say so.
   async prepare() {
     const module = await load()
