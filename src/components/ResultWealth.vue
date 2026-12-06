@@ -2,22 +2,24 @@
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { rewardGate } from '../services/rewardGate.js'
 
-// The wealth reading. Closed, it shows only the grade and what the details hold, so the reading itself
-// stays a surprise. The "details" button opens the reading, feature by feature, with the twelve-palace
-// fortunes. Once unlocked it can be folded and reopened freely.
+// The wealth reading. Closed, it shows the grade and the one feature that says the most about it, with
+// the passage, so the grade always comes with its reason. The rest stays a surprise: the "details" button
+// opens the reading feature by feature, with the twelve-palace fortunes. Once unlocked it can be folded
+// and reopened freely.
 const props = defineProps({ scores: { type: Object, required: true } })
 // What the closed card lists with the answers masked: a few entries by name, and how many more there are.
 // Two wealth features, the course of wealth when the face has one, then palaces from "career" on,
-// which are the ones people ask about first.
+// which are the ones people ask about first. The feature already explained above the list is left out.
 const SHOWN = 5
 const locked = computed(() => {
   const { wealth, palaces } = props.scores
+  const hidden = wealth.parts.filter(part => part.key !== wealth.lead.key)
   const all = [
-    ...wealth.parts.map(part => `${part.role} · ${part.name}`),
+    ...hidden.map(part => `${part.role} · ${part.name}`),
     ...(wealth.course ? ['재물의 흐름 · 이마와 턱'] : []),
     ...palaces.items.map(item => `${item.role} · ${item.name}`)
   ]
-  const picked = [...wealth.parts.slice(0, 2).map(part => `${part.role} · ${part.name}`), ...(wealth.course ? ['재물의 흐름 · 이마와 턱'] : [])]
+  const picked = [...hidden.slice(0, 2).map(part => `${part.role} · ${part.name}`), ...(wealth.course ? ['재물의 흐름 · 이마와 턱'] : [])]
   for (const item of palaces.items.slice(2)) if (picked.length < SHOWN) picked.push(`${item.role} · ${item.name}`)
   return { shown: picked, more: all.length - picked.length }
 })
@@ -64,6 +66,11 @@ async function fold() {
       <i v-for="n in 5" :key="n" :class="{ on: n <= scores.wealth.coins }" aria-hidden="true"></i>
       <span v-if="opened">재물 자리 {{ scores.wealth.parts.length }}곳 중 좋은 곳 {{ scores.wealth.favorable }}, 불리한 곳 {{ scores.wealth.unfavorable }}</span>
     </p>
+    <p class="wealth-lead">{{ scores.wealth.lead.text }}</p>
+    <p v-if="scores.wealth.lead.quote" class="reading-quote">
+      <q lang="zh-Hant">{{ scores.wealth.lead.quote }}</q>
+      <a :href="scores.wealth.lead.url" target="_blank" rel="noopener">{{ scores.wealth.lead.reference }}</a>
+    </p>
     <template v-if="!opened">
       <ul class="wealth-locked" :aria-label="`열면 나오는 풀이 ${locked.shown.length + locked.more}가지`">
         <li v-for="name in locked.shown" :key="name"><span>{{ name }}</span><b aria-label="가려짐">???</b></li>
@@ -78,11 +85,6 @@ async function fold() {
     <p v-if="notice" class="wealth-notice" role="status">{{ notice }}</p>
 
     <div v-if="opened" id="wealth-details">
-      <p class="wealth-lead">{{ scores.wealth.lead.text }}</p>
-      <p v-if="scores.wealth.lead.quote" class="reading-quote">
-        <q lang="zh-Hant">{{ scores.wealth.lead.quote }}</q>
-        <a :href="scores.wealth.lead.url" target="_blank" rel="noopener">{{ scores.wealth.lead.reference }}</a>
-      </p>
       <p>{{ scores.wealth.intro.text }}</p>
       <ul class="wealth-parts">
         <li v-for="part in scores.wealth.parts" :key="part.key">
