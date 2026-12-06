@@ -1,11 +1,26 @@
 <script setup>
-import { nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import { rewardGate } from '../services/rewardGate.js'
 
 // The wealth reading. Closed, it shows only the grade and what the details hold, so the reading itself
 // stays a surprise. The "details" button opens the reading, feature by feature, with the twelve-palace
 // fortunes. Once unlocked it can be folded and reopened freely.
-defineProps({ scores: { type: Object, required: true } })
+const props = defineProps({ scores: { type: Object, required: true } })
+// What the closed card lists with the answers masked: a few entries by name, and how many more there are.
+// Two wealth features, the course of wealth when the face has one, then palaces from "career" on,
+// which are the ones people ask about first.
+const SHOWN = 5
+const locked = computed(() => {
+  const { wealth, palaces } = props.scores
+  const all = [
+    ...wealth.parts.map(part => `${part.role} · ${part.name}`),
+    ...(wealth.course ? ['재물의 흐름 · 이마와 턱'] : []),
+    ...palaces.items.map(item => `${item.role} · ${item.name}`)
+  ]
+  const picked = [...wealth.parts.slice(0, 2).map(part => `${part.role} · ${part.name}`), ...(wealth.course ? ['재물의 흐름 · 이마와 턱'] : [])]
+  for (const item of palaces.items.slice(2)) if (picked.length < SHOWN) picked.push(`${item.role} · ${item.name}`)
+  return { shown: picked, more: all.length - picked.length }
+})
 const card = ref(null), unlocked = ref(false), opened = ref(false), busy = ref(false), hasAds = ref(false), adReady = ref(false), notice = ref('')
 // Load the ad while the user reads the summary, so the button responds at once.
 onMounted(async () => {
@@ -47,12 +62,19 @@ async function fold() {
     </div>
     <p class="wealth-coins" :aria-label="`재물운 5단계 중 ${scores.wealth.coins}단계`">
       <i v-for="n in 5" :key="n" :class="{ on: n <= scores.wealth.coins }" aria-hidden="true"></i>
-      <span>재물 자리 {{ scores.wealth.parts.length }}곳 중 좋은 곳 {{ scores.wealth.favorable }}, 불리한 곳 {{ scores.wealth.unfavorable }}</span>
+      <span v-if="opened">재물 자리 {{ scores.wealth.parts.length }}곳 중 좋은 곳 {{ scores.wealth.favorable }}, 불리한 곳 {{ scores.wealth.unfavorable }}</span>
     </p>
-    <p v-if="!opened" class="wealth-teaser">
-      내 재물운 풀이, 부위별 재물 풀이 {{ scores.wealth.parts.length }}곳, {{ scores.palaces.title }} {{ scores.palaces.items.length }}가지(직업, 인연, 복덕 등)가 들어 있어요.
-      <template v-if="hasAds && !unlocked">짧은 광고를 끝까지 보면 열립니다.</template>
-    </p>
+    <template v-if="!opened">
+      <ul class="wealth-locked" :aria-label="`열면 나오는 풀이 ${locked.shown.length + locked.more}가지`">
+        <li v-for="name in locked.shown" :key="name"><span>{{ name }}</span><b aria-label="가려짐">???</b></li>
+        <li v-if="locked.more" class="wealth-locked-more">… 외 {{ locked.more }}가지</li>
+      </ul>
+      <p class="wealth-teaser">
+        내 재물운과 {{ scores.palaces.title }}가 궁금하다면?
+        <template v-if="hasAds && !unlocked">짧은 광고를 끝까지 보면 열려요.</template>
+        <template v-else>자세히를 눌러 보세요.</template>
+      </p>
+    </template>
     <p v-if="notice" class="wealth-notice" role="status">{{ notice }}</p>
 
     <div v-if="opened" id="wealth-details">
