@@ -60,7 +60,7 @@ npm run preview
 - 십이궁은 원문의 열두 궁 중 사진의 비율로 판단할 수 있는 여섯(명궁, 형제궁, 관록궁, 노복궁, 복덕궁, 상모궁)만 넣었습니다. 전택궁·남녀궁·처첩궁·천이궁은 살집과 빛으로 보는 자리라 판단할 수 없고, 질액궁(질병)은 넣지 않습니다. 화면에도 그 이유를 표시합니다.
 - 재물운과 마찬가지로 책의 말을 그대로 옮깁니다.
 - "자세히"를 여는 동작은 `src/services/rewardGate.js`를 거칩니다. 스토어 앱에 광고 플러그인(`@capacitor-community/admob`)이 들어 있으면 보상형 광고를 먼저 보여주고, 끝까지 보면 엽니다. 버튼은 "광고 보고 자세히"로 바뀌고 무엇이 열리는지 미리 알려줍니다. 광고를 중간에 닫으면 열리지 않고, 광고를 불러오지 못하면 그냥 엽니다. 웹과 플러그인이 없는 앱에서는 바로 열립니다.
-- 광고 단위는 `package.json`의 `ads`에서 정합니다. `testing`이 `true`이면 Google의 시험용 광고 단위를 씁니다(수익 없음). 실제 광고는 플랫폼별 `rewarded`에 광고 단위 ID를 넣고 `testing`을 `false`로 바꿔야 나옵니다. 이 값은 웹 번들에 들어가므로 OTA로 바꿀 수 있습니다.
+- 광고 단위는 `package.json`의 `ads`에서 정합니다. `testing`이 `true`이면 Google의 시험용 광고 단위를 씁니다(수익 없음). 실제 광고는 플랫폼별 `rewarded`에 광고 단위 ID를 넣고 `testing`을 `false`로 바꿔야 나옵니다. 개발자 본인 기기는 플랫폼별 `testDevices`에 광고 SDK가 첫 광고 요청 때 로그에 찍는 기기 ID를 넣으면 '테스트 광고' 표시가 붙은 광고만 받습니다(앱을 지웠다 깔면 ID가 바뀝니다). 이 값들은 웹 번들에 들어가므로 OTA로 바꿀 수 있습니다.
 - 광고 플러그인(`@capacitor-community/admob`)은 iOS 앱에만 들어 있습니다. AdMob 앱 ID는 `ios/App/App/Info.plist`의 `GADApplicationIdentifier`에 있습니다. 플러그인이 들어간 앱은 앱 ID가 없으면 실행 즉시 종료되므로, Android는 `capacitor.config.ts`의 `android.includePlugins`로 플러그인에서 빼 두었습니다. Android에 넣으려면 매니페스트에 앱 ID를 넣고 그 목록에 플러그인을 추가하세요.
 - "광고를 눌러 달라"는 식의 문구는 광고 정책 위반이라 쓰지 않습니다.
 

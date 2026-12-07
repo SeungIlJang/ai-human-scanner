@@ -5,7 +5,11 @@ import { adUnitFor } from '../utils/reward.js'
 // so that this web code does not pull the plugin into a native build on its own: an app built with the
 // plugin but without an AdMob app ID in its manifest crashes on launch, so adding it is the wrapper's step.
 const AdMob = registerPlugin('AdMob')
-const unit = adUnitFor(Capacitor.getPlatform(), __ADS__)
+const platform = Capacitor.getPlatform()
+const unit = adUnitFor(platform, __ADS__)
+// The developers' own phones, by the ID the ad SDK logs on its first request. They get ads labeled as tests,
+// so watching or tapping them breaks no policy. The ID changes when the app is deleted and installed again.
+const testDevices = __ADS__?.[platform]?.testDevices ?? []
 // Event names from the plugin's RewardAdPluginEvents.
 const REWARDED = 'onRewardedVideoAdReward', DISMISSED = 'onRewardedVideoAdDismissed', FAILED_TO_SHOW = 'onRewardedVideoAdFailedToShow'
 const GIVE_UP_AFTER = 120000
@@ -15,7 +19,7 @@ let initialized
 export const available = () => Boolean(unit) && Capacitor.isPluginAvailable('AdMob')
 
 export async function preload() {
-  await (initialized ??= AdMob.initialize({}))
+  await (initialized ??= AdMob.initialize(testDevices.length ? { initializeForTesting: true, testingDevices: testDevices } : {}))
   await AdMob.prepareRewardVideoAd(unit)
 }
 

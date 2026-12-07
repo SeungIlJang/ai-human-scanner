@@ -17,7 +17,10 @@
       "rewarded": ""
     },
     "ios": {
-      "rewarded": "ca-app-pub-9017259597860535/4174123579"
+      "rewarded": "ca-app-pub-9017259597860535/4174123579",
+      "testDevices": [
+        "fde2bf8d0f9c5b1da0ae89a48bdf5def"
+      ]
     }
   },
   "liveUpdate": {
