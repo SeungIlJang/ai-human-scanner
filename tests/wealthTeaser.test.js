@@ -28,20 +28,23 @@ test('every hidden reading has a question, and the marks match what the opened d
 test('the counts on the closed card are the real counts of hidden readings', () => {
   const face = score({ noseWidth: 26.5, mouthWidth: 29, jawWidth: 88, foreheadWidth: 65, browGap: 15, browLength: 200 })
   const masked = maskedReadings(face)
-  const hidden = [...face.wealth.parts.filter(part => part.key !== face.wealth.lead.key), face.wealth.course, ...face.palaces.items]
+  const hidden = [...face.wealth.parts, face.wealth.course, ...face.palaces.items]
   assert.equal(masked.total, hidden.length)
   assert.equal(masked.good, hidden.filter(item => item.tone === 'good').length)
   assert.equal(masked.caution, hidden.filter(item => item.tone === 'caution').length)
   assert.equal(masked.rows.length + masked.more, masked.total)
-  // The reading already explained on the card is not listed again.
+  // The feature that decided the grade is named first, once, with its reading masked like the others.
+  assert.deepEqual(masked.rows[0], { question: `재물운을 가른 곳: ${face.wealth.lead.name}`, tone: face.wealth.lead.tone, lead: true })
   assert.ok(!masked.rows.some(row => row.question === face.wealth.lead.question))
+  assert.equal(masked.rows.filter(row => row.lead).length, 1)
   assert.match(teaserText(masked), new RegExp(`좋은 풀이 ${masked.good}개와 조심할 풀이 ${masked.caution}개`))
 })
 
 test('notable readings are listed before ordinary ones, strongest first', () => {
   const masked = maskedReadings(score({ mouthWidth: 29, jawWidth: 81 }))
-  assert.equal(masked.rows[0].tone === 'plain', false)
-  const tones = masked.rows.map(row => row.tone !== 'plain')
+  const rest = masked.rows.filter(row => !row.lead)
+  assert.equal(rest[0].tone === 'plain', false)
+  const tones = rest.map(row => row.tone !== 'plain')
   assert.deepEqual(tones, [...tones].sort((a, b) => b - a), 'no ordinary reading comes before a notable one')
 })
 
@@ -50,8 +53,10 @@ test('an ordinary face is not teased with readings it does not have', () => {
   // Only the even three sections stand out on the reference face.
   assert.equal(masked.caution, 0)
   assert.equal(masked.good, 1)
-  assert.equal(teaserText(masked), '좋은 풀이 1개가 더 숨어 있어요.')
-  assert.equal(teaserText({ good: 0, caution: 0 }), '나머지 풀이는 대부분 보통으로 나왔어요.')
+  assert.equal(teaserText(masked), '좋은 풀이 1개가 숨어 있어요.')
+  // No wealth feature stands out, so no feature is named as the one that decided the grade.
+  assert.ok(!masked.rows.some(row => row.lead))
+  assert.equal(teaserText({ good: 0, caution: 0 }), '풀이는 대부분 보통으로 나왔어요.')
   assert.equal(teaserText({ good: 0, caution: 2 }), '조심할 풀이 2개가 숨어 있어요.')
 })
 

@@ -159,7 +159,11 @@ export function resultFrom(data, { readings, fortune, caution, kindness, lies, m
 // The single best fortune and the single thing to watch. Which features count toward which fortune, and the
 // "king" title, are this app's own game rules; the passage shown with each comes from the classical text.
 function pickFortune(data, positions) {
-  const { items, balanced, king, minimum, noCaution } = data.fortunes
+  const { balanced, king, minimum, noCaution } = data.fortunes
+  // Wealth has a card of its own above this one, so it is not a candidate here: the best-fortune card would
+  // repeat it and give away the reason the wealth card keeps for its details. The entry stays in the rule
+  // file because links shared earlier refer to it.
+  const items = data.fortunes.items.filter(item => !item.ownCard)
   // A fortune's score is the average position of its features, so one unfavorable feature pulls it down.
   const score = item => item.rules.reduce((sum, key) => sum + positions[key], 0) / item.rules.length
   const scores = Object.fromEntries(items.map(item => [item.key, score(item)]))

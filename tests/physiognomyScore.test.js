@@ -124,12 +124,14 @@ test('every kindness score has a grade and a link preview image', async () => {
 
 test('the best fortune follows the features the text ties to it', () => {
   const pick = metrics => score({ ...reference, ...metrics })
-  assert.equal(pick({ noseWidth: 26, mouthWidth: 42, jawWidth: 87 }).fortune.key, 'wealth')
+  // Wealth has its own card, so even a face whose wealth features all stand out gets another fortune here.
+  assert.notEqual(pick({ noseWidth: 26, mouthWidth: 42, jawWidth: 87 }).fortune.key, 'wealth')
+  assert.notEqual(pick({ noseWidth: 26, mouthWidth: 42, jawWidth: 87, lipThickness: 33 }).fortune.key, 'wealth')
   assert.equal(pick({ upperFace: 22.5, foreheadWidth: 80, eyeLength: 21, browGap: 26, mouthTilt: 6 }).fortune.key, 'career')
   assert.equal(pick({ noseLength: 35.5, midFace: 44, philtrum: 9.4 }).fortune.key, 'lateLuck')
   assert.equal(pick({ lipThickness: 38, browLength: 193 }).fortune.key, 'people')
-  const wealth = pick({ noseWidth: 26, mouthWidth: 42, jawWidth: 87 }).fortune
-  assert.ok(wealth.name && wealth.title && wealth.reading && wealth.quote && wealth.url, 'a fortune comes with its passage')
+  const people = pick({ lipThickness: 38, browLength: 193 }).fortune
+  assert.ok(people.name && people.title && people.reading && people.quote && people.url, 'a fortune comes with its passage')
   // Only the features that really stand out are named.
   const oneStrong = pick({ lipThickness: 38.5, browLength: 170 }).fortune
   assert.equal(oneStrong.key, 'people')

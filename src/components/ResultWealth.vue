@@ -3,10 +3,10 @@ import { computed, nextTick, onMounted, ref } from 'vue'
 import { rewardGate } from '../services/rewardGate.js'
 import { TONE_LABEL, maskedReadings, openLabel, teaserText } from '../utils/wealthTeaser.js'
 
-// The wealth reading. Closed, it shows the grade and the one feature that says the most about it, with
-// the passage, so the grade always comes with its reason. The rest stays a surprise: the "details" button
-// opens the reading feature by feature, with the twelve-palace fortunes. Once unlocked it can be folded
-// and reopened freely.
+// The wealth reading. Closed, it shows the grade and names the one feature that decided it, so the grade
+// is tied to the face; what the text says about that feature, and every other reading, stays a surprise.
+// The button opens the reason with its passage, the reading feature by feature and the twelve-palace
+// fortunes. Once unlocked it can be folded and reopened freely.
 const props = defineProps({ scores: { type: Object, required: true } })
 // What the closed card says about the hidden readings: each as the question it answers, marked with the
 // direction it points (favorable, caution or ordinary) while the answer stays masked.
@@ -51,14 +51,16 @@ async function fold() {
       <i v-for="n in 5" :key="n" :class="{ on: n <= scores.wealth.coins }" aria-hidden="true"></i>
       <span v-if="opened">재물 자리 {{ scores.wealth.parts.length }}곳 중 좋은 곳 {{ scores.wealth.favorable }}, 불리한 곳 {{ scores.wealth.unfavorable }}</span>
     </p>
-    <p class="wealth-lead">{{ scores.wealth.lead.text }}</p>
-    <p v-if="scores.wealth.lead.quote" class="reading-quote">
-      <q lang="zh-Hant">{{ scores.wealth.lead.quote }}</q>
-      <a :href="scores.wealth.lead.url" target="_blank" rel="noopener">{{ scores.wealth.lead.reference }}</a>
-    </p>
-    <template v-if="!opened">
+    <template v-if="opened">
+      <p class="wealth-lead">{{ scores.wealth.lead.text }}</p>
+      <p v-if="scores.wealth.lead.quote" class="reading-quote">
+        <q lang="zh-Hant">{{ scores.wealth.lead.quote }}</q>
+        <a :href="scores.wealth.lead.url" target="_blank" rel="noopener">{{ scores.wealth.lead.reference }}</a>
+      </p>
+    </template>
+    <template v-else>
       <ul class="wealth-locked" :aria-label="`열면 나오는 풀이 ${masked.total}가지`">
-        <li v-for="row in masked.rows" :key="row.question">
+        <li v-for="row in masked.rows" :key="row.question" :class="{ 'wealth-locked-lead': row.lead }">
           <span>{{ row.question }}</span>
           <b :class="'wealth-tone-' + row.tone">{{ TONE_LABEL[row.tone] }} <i aria-label="내용 가려짐">???</i></b>
         </li>

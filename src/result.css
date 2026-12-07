@@ -53,6 +53,7 @@
 .wealth-card .wealth-lead{color:#fff6cf;font-size:14px;font-weight:600}
 .wealth-locked{margin:10px 0 0;padding:0;list-style:none;font-size:13px;color:#e9dfb4}
 .wealth-locked li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed #6b5c25}
+.wealth-locked .wealth-locked-lead span{color:#fff6cf;font-weight:700}
 .wealth-locked b{flex:none;font-weight:700;white-space:nowrap}
 .wealth-locked b i{font-style:normal;letter-spacing:2px;color:#c9bf95}
 .wealth-tone-good{color:#6af3c8}

@@ -1056,6 +1056,7 @@
     "items": [
       {
         "key": "wealth",
+        "ownCard": true,
         "name": "재물운",
         "emoji": "💰",
         "title": "재물이 따르는 상",

@@ -5,21 +5,25 @@
 
 const SHOWN = 5
 
-// The hidden readings, most notable first: every wealth feature, the course of wealth when the face has
-// one, and the palaces. The feature already explained on the card (the lead) is left out.
+// The hidden readings. First the feature that decided the wealth grade: the card names it, so the grade is
+// tied to the face, but what the text says about it waits behind the button. Then the rest, most notable
+// first: the other wealth features, the course of wealth when the face has one, and the palaces.
 export function maskedReadings({ wealth, palaces }) {
-  const all = [
-    ...wealth.parts.filter(part => part.key !== wealth.lead.key),
+  // A face with every wealth feature near the reference has no deciding feature.
+  const lead = wealth.lead.key ? wealth.lead : null
+  const rest = [
+    ...wealth.parts.filter(part => part.key !== lead?.key),
     ...(wealth.course ? [wealth.course] : []),
     ...palaces.items
   ].map(item => ({ question: item.question, tone: item.tone, strength: item.strength }))
   // Readings that say something come before the ones near the reference; within each, the stronger first.
   // The sort is stable, so equal ones keep the order of the rule file.
-  const ranked = [...all].sort((a, b) => (b.tone !== 'plain') - (a.tone !== 'plain') || b.strength - a.strength)
+  const ranked = [...rest].sort((a, b) => (b.tone !== 'plain') - (a.tone !== 'plain') || b.strength - a.strength)
+  const all = lead ? [{ question: `재물운을 가른 곳: ${lead.name}`, tone: lead.tone, lead: true }, ...ranked] : ranked
   return {
-    rows: ranked.slice(0, SHOWN).map(({ question, tone }) => ({ question, tone })),
-    more: Math.max(0, ranked.length - SHOWN),
-    total: ranked.length,
+    rows: all.slice(0, SHOWN).map(({ question, tone, lead = false }) => ({ question, tone, lead })),
+    more: Math.max(0, all.length - SHOWN),
+    total: all.length,
     good: all.filter(item => item.tone === 'good').length,
     caution: all.filter(item => item.tone === 'caution').length
   }
@@ -29,8 +33,8 @@ export function maskedReadings({ wealth, palaces }) {
 export function teaserText({ good, caution }) {
   if (good && caution) return `좋은 풀이 ${good}개와 조심할 풀이 ${caution}개가 숨어 있어요.`
   if (caution) return `조심할 풀이 ${caution}개가 숨어 있어요.`
-  if (good) return `좋은 풀이 ${good}개가 더 숨어 있어요.`
-  return '나머지 풀이는 대부분 보통으로 나왔어요.'
+  if (good) return `좋은 풀이 ${good}개가 숨어 있어요.`
+  return '풀이는 대부분 보통으로 나왔어요.'
 }
 
 // The button states the action and the reward, as the rewarded-ad policy requires.
