@@ -53,7 +53,12 @@
 .wealth-card .wealth-lead{color:#fff6cf;font-size:14px;font-weight:600}
 .wealth-locked{margin:10px 0 0;padding:0;list-style:none;font-size:13px;color:#e9dfb4}
 .wealth-locked li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed #6b5c25}
-.wealth-locked b{flex:none;color:#ffd84a;letter-spacing:2px}
+.wealth-locked b{flex:none;font-weight:700;white-space:nowrap}
+.wealth-locked b i{font-style:normal;letter-spacing:2px;color:#c9bf95}
+.wealth-tone-good{color:#6af3c8}
+.wealth-tone-caution{color:#ffb86b}
+.wealth-tone-plain{color:#c9bf95}
+.wealth-open{display:block;width:100%;min-height:48px;margin-top:10px;border-radius:10px;font-size:15px;white-space:normal}
 .wealth-locked .wealth-locked-more{border-bottom:0;color:#c9bf95;font-size:12px}
 .wealth-card .wealth-teaser{color:#fff6cf;font-size:13px;font-weight:700}
 .wealth-card .wealth-notice{color:#ffd84a;font-size:13px;font-weight:700}

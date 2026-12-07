@@ -24,6 +24,10 @@ function measurementText(rule, metrics) {
   return `${rule.label} ${metrics[rule.metric]}${rule.unit}`
 }
 
+// Which way a reading points. For a single feature the text praises the high side and warns about the low
+// side; a feature near the reference says nothing either way.
+const toneOf = band => band === 'high' ? 'good' : band === 'low' ? 'caution' : 'plain'
+
 const cite = (data, entry) => entry?.quote ? {
   quote: entry.quote,
   reference: `${data.source.title} 권${entry.volume} 〈${entry.section}〉`,
@@ -77,7 +81,8 @@ export function wealthFor(data, readings) {
     const side = band(part.rule)
     const entry = part[side]
     return {
-      key: part.rule, name: part.name, role: part.role, band: side,
+      key: part.rule, name: part.name, role: part.role, question: part.question, band: side,
+      tone: toneOf(side), strength: side === 'mid' ? 0 : byKey[part.rule]?.strength ?? 0,
       bandLabel: byKey[part.rule]?.bandLabel ?? '표준에 가까움',
       text: entry.text, ...cite(data, entry)
     }
@@ -97,7 +102,8 @@ export function wealthFor(data, readings) {
     lead: parts.filter(part => part.band !== 'mid')
       .reduce((top, part) => !top || byKey[part.key].strength > byKey[top.key].strength ? part : top, null) ?? { text: data.wealth.plain },
     parts,
-    course: course ? { name: course.name, text: course.text, ...cite(data, course) } : null,
+    // A combination the text speaks about is notable by itself, so it ranks with the strongest readings.
+    course: course ? { name: course.name, question: data.wealth.timing.question, tone: course.tone, strength: 100, text: course.text, ...cite(data, course) } : null,
     note: data.wealth.note
   }
 }
@@ -108,19 +114,23 @@ export function palacesFor(data, readings) {
   const byKey = Object.fromEntries(readings.map(reading => [reading.key, reading]))
   const band = key => byKey[key]?.band ?? 'mid'
   const items = data.palaces.items.map(item => {
-    let side, entry, bandLabel
+    let side, entry, bandLabel, tone, strength
     if (item.pair) {
       // Judged from two features together. The text speaks only about certain combinations.
       entry = item.cases.find(option => option.heaven === band(item.pair.heaven) && option.earth === band(item.pair.earth))
       side = entry ? 'high' : 'mid'
       bandLabel = entry?.label ?? '해당하는 구절 없음'
+      tone = entry?.tone ?? 'plain'
+      strength = entry ? 100 : 0
       entry ??= item.mid
     } else {
       side = band(item.rule)
       entry = item[side]
       bandLabel = byKey[item.rule]?.bandLabel ?? '표준에 가까움'
+      tone = toneOf(side)
+      strength = side === 'mid' ? 0 : byKey[item.rule]?.strength ?? 0
     }
-    return { key: item.key, name: item.name, place: item.place, role: item.role, band: side, bandLabel, text: entry.text, note: item.note, ...cite(data, entry) }
+    return { key: item.key, name: item.name, place: item.place, role: item.role, question: item.question, band: side, tone, strength, bandLabel, text: entry.text, note: item.note, ...cite(data, entry) }
   })
   return { title: data.palaces.title, intro: data.palaces.intro, items, excluded: data.palaces.excluded }
 }
