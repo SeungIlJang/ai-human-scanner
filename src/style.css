@@ -4,3 +4,4 @@
 .app-shell{padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right));padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
 @media(max-width:760px){.app-shell{padding-left:max(17px,env(safe-area-inset-left));padding-right:max(17px,env(safe-area-inset-right))}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.scanline{top:50%}}
+.store-link{display:block;margin-top:12px;color:#81f5d1;font-size:14px;font-weight:700;text-align:center;text-decoration:underline}

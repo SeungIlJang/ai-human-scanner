@@ -6,7 +6,7 @@ import traditions from '../data/physiognomy-sources.json'
 import rules from '../data/physiognomy-rules.json'
 import { encodeShare } from '../services/shareCode.js'
 import { chooseShareMethod, isShareCancel } from '../utils/shareMethod.js'
-import { isStoreApp } from '../utils/platform.js'
+import { isStoreApp, storeSearchLabel } from '../utils/platform.js'
 import FaceMesh from '../components/FaceMesh.vue'
 import ResultScores from '../components/ResultScores.vue'
 import ResultReadings from '../components/ResultReadings.vue'
@@ -62,6 +62,7 @@ const shareImage = () => run(async () => {
   const file = await shareCardFile({
     score: stat('인성 점수'), grade: scores.value.grade, grades: rules.grades,
     siteLabel: site.replace(/^https?:\/\//, '').replace(/\/$/, ''),
+    appLabel: storeSearchLabel(__STORES__, '모두의 인성측정'),
     stats: [
       { label: '거짓말 횟수', value: `${stat('거짓말 횟수').toLocaleString('ko-KR')}회` },
       { label: '못된 점수', value: `${stat('못된 점수')}점` },

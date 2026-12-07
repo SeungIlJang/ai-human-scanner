@@ -24,6 +24,8 @@ const stores = {
     : null
 }
 const anyStore = Boolean(stores.android || stores.ios)
+// Safari on iPhone shows its own install banner for this tag. Other browsers and the store app ignore it.
+const appBanner = stores.ios ? `<meta name="apple-itunes-app" content="app-id=${appStore.id}"/>` : ''
 
 // A shared link may carry the result as ?d=<code>. The app shows it at #/shared/<code>.
 // Only the code's own alphabet is accepted, so nothing else from the address reaches the app's URL.
@@ -98,7 +100,7 @@ function sitePlugin() {
   return {
     name: 'site-url-and-sw-version',
     configResolved(config) { outDir = resolve(config.root, config.build.outDir) },
-    transformIndexHtml: html => html.replaceAll('__SITE_URL__', siteUrl),
+    transformIndexHtml: html => html.replaceAll('__SITE_URL__', siteUrl).replace('</head>', `${appBanner}</head>`),
     // The app cache changes with every build. The model/WASM cache changes only with those files.
     closeBundle() {
       // One static page per kindness score gives a shared link its own preview card, then opens the app.
@@ -121,6 +123,7 @@ function sitePlugin() {
   <meta property="og:image:width" content="1200"/>
   <meta property="og:image:height" content="630"/>
   <meta name="twitter:card" content="summary_large_image"/>
+  ${appBanner}
   <link rel="canonical" href="${siteUrl}"/>
 ${anyStore ? storeLanding(score, grade) : webRedirect}
 </html>

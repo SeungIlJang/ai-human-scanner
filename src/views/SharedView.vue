@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { decodeShare } from '../services/shareCode.js'
+import { storeFor } from '../utils/platform.js'
 import ResultScores from '../components/ResultScores.vue'
 import ResultReadings from '../components/ResultReadings.vue'
 import ResultExtras from '../components/ResultExtras.vue'
@@ -13,8 +14,7 @@ const scores = computed(() => decodeShare(route.params.code))
 const kindness = computed(() => scores.value?.highlights[0].value)
 const gauge = computed(() => `${import.meta.env.BASE_URL}share/${kindness.value}.png`)
 // Offer the store app only where one exists for this phone and its listing is public.
-const agent = navigator.userAgent
-const store = /Android/i.test(agent) ? __STORES__.android : /iPhone|iPad|iPod/.test(agent) ? __STORES__.ios : null
+const store = storeFor(navigator.userAgent, __STORES__)
 </script>
 
 <template>

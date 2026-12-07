@@ -3,11 +3,14 @@ import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { session, resetSession } from '../stores/session.js'
 import { checkCapturedFace, isFacingCamera } from '../utils/captureQuality.js'
+import { isStoreApp, storeFor } from '../utils/platform.js'
 import BrowserHint from '../components/BrowserHint.vue'
 import UpdateBanner from '../components/UpdateBanner.vue'
 import VersionLine from '../components/VersionLine.vue'
 const router = useRouter(), file = ref(null), busy = ref(false), error = ref('')
 const faceArt = ref(null)
+// On the website, a phone whose store has the app is offered it. Inside the app there is nothing to install.
+const store = isStoreApp(window) ? null : storeFor(navigator.userAgent, __STORES__)
 const licenseUrl = `${import.meta.env.BASE_URL}MEDIAPIPE-APACHE-LICENSE.txt`
 const privacyUrl = `${import.meta.env.BASE_URL}privacy.html`
 
@@ -80,6 +83,7 @@ async function selectPhoto(event) {
         <input ref="file" type="file" accept="image/*" hidden @change="selectPhoto" />
       </div>
       <p v-if="error" class="error" role="alert">{{ error }}</p>
+      <a v-if="store" class="store-link" :href="store.url">📱 앱으로 더 빠르게 · {{ store.label }}</a>
       <BrowserHint />
 
       <div class="hero-art" aria-hidden="true">

@@ -77,7 +77,7 @@ function drawGauge(context, cx, cy, radius, score, grades) {
   context.fill()
 }
 
-export function drawShareCard({ score, grade, grades, stats, siteLabel }) {
+export function drawShareCard({ score, grade, grades, stats, siteLabel, appLabel }) {
   const canvas = document.createElement('canvas')
   canvas.width = 1080
   canvas.height = 1350
@@ -124,9 +124,15 @@ export function drawShareCard({ score, grade, grades, stats, siteLabel }) {
   context.fillStyle = '#06231b'
   context.font = `800 44px ${FONT}`
   context.fillText('너는 몇 점? 얼굴만 찍어 봐', 540, 1172)
+  // A picture travels without its link, so it says where to find the app when a store has it.
+  if (appLabel) {
+    context.fillStyle = '#f4f8ff'
+    context.font = `700 36px ${FONT}`
+    context.fillText(appLabel, 540, 1262)
+  }
   context.fillStyle = '#a5bec7'
-  context.font = `500 32px ${FONT}`
-  context.fillText(siteLabel, 540, 1280)
+  context.font = `500 ${appLabel ? 28 : 32}px ${FONT}`
+  context.fillText(siteLabel, 540, appLabel ? 1310 : 1280)
   return canvas
 }
 
