@@ -42,7 +42,8 @@ const webRedirect = `  ${resultTarget}
   <script>location.replace(target)</script>
 </body>`
 
-// After one is public: visitors on a phone whose store has the app see an install page.
+// After one is public: visitors on a phone whose store has the app are sent to its store listing, once per tab.
+// The install page stays behind it, so coming back shows the friend's result and the web version.
 // Everyone else (the other phone platform, desktop) has no app to install, so they get the web app.
 const storeLanding = (score, grade) => `  <meta name="theme-color" content="#0a0f1c"/>
   <style>
@@ -81,6 +82,12 @@ const storeLanding = (score, grade) => `  <meta name="theme-color" content="#0a0
       var link = document.getElementById('store')
       link.href = store.url
       link.textContent = store.label
+      try {
+        if (!sessionStorage.getItem('store-opened')) {
+          sessionStorage.setItem('store-opened', '1')
+          location.href = store.url
+        }
+      } catch (error) {}
     }
     if (shared) {
       var detail = document.getElementById('detail')
